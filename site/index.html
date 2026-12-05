@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
   <title>Backyard × GTG — Carnet d’entraînement</title>
   <link rel="stylesheet" href="./style.css">
   <script defer src="./vendor/chart.umd.js"></script>
@@ -14,15 +14,20 @@
 <body>
   <a class="skip" href="#contenu">Aller au contenu</a>
   <header class="masthead">
-    <div class="frame branding">
-      <a href="#accueil" class="brand"><span class="mark" aria-hidden="true">↗</span> Backyard <span>× GTG</span></a>
-      <span id="mode" class="tag">Carnet d’entraînement</span>
+    <div class="frame header-layout">
+      <a href="#accueil" class="brand">
+        <svg class="mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M3 19h4l4-7h4l4-7h2M3 13h3l4-7h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Backyard <span class="brand-method">× GTG</span></span>
+      </a>
+      <nav id="navigation" class="navigation" aria-label="Navigation principale"></nav>
+      <span id="mode" class="mode">Carnet d’entraînement</span>
     </div>
-    <nav id="navigation" class="frame navigation" aria-label="Navigation principale"></nav>
   </header>
   <main class="frame" id="contenu" tabindex="-1">
     <p role="status">Chargement du carnet…</p>
   </main>
-  <footer class="frame foot">BACKYARD × GREASE THE GROOVE <span>·</span> Une progression à ton rythme</footer>
+  <footer class="frame foot"><span>Backyard × Grease The Groove</span><span>Une progression à ton rythme</span></footer>
 </body>
 </html>

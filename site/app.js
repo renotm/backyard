@@ -50,13 +50,13 @@ const dateLabel = (date, options = { dateStyle: 'medium' }) => date
   ? new Intl.DateTimeFormat('fr-FR', { ...options, timeZone: 'UTC' }).format(new Date(date.length === 7 ? `${date}-01` : date))
   : '—';
 const section = (title, ...children) => node('section', { class: 'panel' }, node('h2', {}, title), children);
-const intro = (eyebrow, title, lead) => node('div', { class: 'intro' },
-  node('p', { class: 'eyebrow' }, eyebrow), node('h1', {}, title), node('p', {}, lead));
+const intro = (title, lead) => node('div', { class: 'intro' },
+  node('h1', {}, title), node('p', {}, lead));
 const quiet = text => node('p', { class: 'quiet' }, text);
 const unavailable = text => quiet(text ?? 'Données insuffisantes sur cette période.');
 const fullDashboard = () => data.mode === 'local' || data.fullDashboard === true;
 const link = session => node('a', { href: `#seance/${session.id}` }, dateLabel(session.date));
-const facts = rows => node('dl', { class: 'factlist' },
+const facts = (rows, className = 'factlist') => node('dl', { class: className },
   rows.map(([label, detail]) => node('div', {}, node('dt', {}, label), node('dd', {}, detail ?? '—'))));
 const coverage = (label, known, count) => `${label} (${known}/${count} séances renseignées)`;
 function control(label, input, change) {
@@ -79,22 +79,28 @@ function button(text, click, attrs = {}) {
   return result;
 }
 function table(label, columns, rows, highlight = () => false) {
-  return node('div', { class: 'table-wrap', tabindex: '0', role: 'region', 'aria-label': label },
+  const region = node('div', { class: 'table-wrap', tabindex: '0', role: 'region', 'aria-label': label },
     node('table', {},
       node('thead', {}, node('tr', {}, columns.map(title => node('th', { scope: 'col' }, title)))),
       node('tbody', {}, rows.map((row, index) => node('tr', { class: highlight(index) ? 'active' : null },
         row.map(cell => node('td', {}, cell)))))));
+  if (columns.length <= 6) return region;
+  return node('div', { class: 'wide-table' },
+    node('p', { class: 'table-hint' }, 'Fais défiler le tableau pour voir les autres colonnes.'), region);
 }
 
-const colors = ['#78ebc2', '#8eb6ff', '#ffcd83', '#dcabf0'];
+const theme = getComputedStyle(document.documentElement);
+const colors = ['--accent', '--series-secondary'].map(token => theme.getPropertyValue(token).trim());
 function plot(title, labels, sets, options = {}) {
   const datasets = sets.map(([label, values], index) => ({
     label, data: values, backgroundColor: colors[index], borderColor: colors[index],
-    borderWidth: 2, pointRadius: options.series ? 0 : 3, spanGaps: false
+    borderWidth: 2, pointRadius: options.series ? 0 : 3, spanGaps: false,
+    borderDash: options.type !== 'bar' && index > 0 ? [5, 3] : []
   }));
   if (!window.Chart || !datasets.some(set => set.data.some(point => stats.finite(point?.y ?? point)))) return unavailable();
   const canvas = node('canvas', { role: 'img', 'aria-label': title });
-  const grid = { grid: { color: '#283649' }, ticks: { color: '#b0bfd0' } };
+  const quietInk = theme.getPropertyValue('--quiet').trim();
+  const grid = { grid: { color: theme.getPropertyValue('--line').trim() }, ticks: { color: quietInk } };
   const wrapper = node('div', { class: 'chart' }, canvas);
   requestAnimationFrame(() => {
     if (!canvas.isConnected) return;
@@ -103,9 +109,13 @@ function plot(title, labels, sets, options = {}) {
       data: { labels, datasets },
       options: {
         responsive: true, maintainAspectRatio: false, animation: false,
-        plugins: { legend: { labels: { color: '#f0f5fa', boxWidth: 12 } }, decimation: { enabled: true, algorithm: 'min-max' } },
+        plugins: {
+          legend: { position: 'bottom', align: 'start', labels: { color: quietInk, boxWidth: 14, boxHeight: 4, padding: 14 } },
+          decimation: { enabled: true, algorithm: 'min-max' }
+        },
         scales: {
-          x: options.series ? { ...grid, type: 'linear', ticks: { ...grid.ticks, callback: n => `${n} min` } } : grid,
+          x: { ...grid, grid: { display: false }, ...(options.series
+            ? { type: 'linear', ticks: { ...grid.ticks, callback: n => `${n} min` } } : {}) },
           y: options.score ? { ...grid, min: 0, max: 10 } : grid
         },
         parsing: options.series ? false : undefined
@@ -126,21 +136,25 @@ function planCard(plan) {
     segment.style.flexGrow = String(sec);
     return segment;
   }));
-  const card = section('Prochaine séance',
-    node('p', { class: 'metric' }, dateLabel(plan.date, { dateStyle: 'full' })),
+  const sheet = section('Prochaine séance',
+    node('p', { class: 'plan-date' }, dateLabel(plan.date, { dateStyle: 'full' })),
+    node('div', { class: 'prescription' },
+      node('p', { class: 'prescription-label' }, 'Bloc · course / marche'),
+      node('p', { class: 'prescription-value' }, `${plan.reps} × (${clock(plan.runSec)} + ${clock(plan.walkSec)})`)),
     plan.objective ? node('p', {}, plan.objective) : null,
+    node('div', { class: 'phase-rail' }, timeline, node('div', { class: 'legend' },
+      [['warm', 'Échauffement'], ['run', 'Course'], ['walk', 'Récupération'], ['cool', 'Retour au calme']]
+        .map(([key, label]) => node('span', { class: `dot-${key}` }, label)))),
     facts([
-      ['Échauffement', duration(plan.warmupSec)], ['Bloc · course / marche', `${plan.reps} × (${clock(plan.runSec)} + ${clock(plan.walkSec)})`],
+      ['Échauffement', duration(plan.warmupSec)],
       ['Vitesse cible en course', value(plan.speed, 'km/h')], ['Retour au calme', duration(plan.cooldownSec)],
       ['Durée totale', duration(plan.totalSec)], ['Course dans le bloc', duration(plan.reps * plan.runSec)],
       ['Distance théorique du bloc', kilometers(plan.blockKm)]
-    ]), timeline, node('div', { class: 'legend' },
-      [['warm', 'Échauffement'], ['run', 'Course'], ['walk', 'Récupération'], ['cool', 'Retour au calme']]
-        .map(([key, label]) => node('span', { class: `dot-${key}` }, label))),
+    ]),
     plan.conditions ? node('p', { class: 'notice' }, plan.conditions) : null,
     plan.reason ? quiet(plan.reason) : null);
-  card.classList.add('accent');
-  return card;
+  sheet.classList.add('session-sheet');
+  return sheet;
 }
 
 function home() {
@@ -149,11 +163,11 @@ function home() {
   const weekStart = stats.monday(todayIso);
   const week = stats.totals(data.sessions.filter(item => item.date >= weekStart && item.date <= stats.shift(weekStart, 6)));
   const all = data.aggregates?.overall ?? stats.totals(data.sessions);
-  return [intro('Vue d’ensemble', 'Ton carnet Backyard', 'Des cycles faciles et réguliers. Une seule dimension progresse à la fois.'),
-    node('div', { class: 'grid' },
+  return [intro('Ton carnet Backyard', 'Des cycles faciles et réguliers. Une seule dimension progresse à la fois.'),
+    node('div', { class: 'overview' }, planCard(data.next), node('div', { class: 'overview-summary stack' },
       section('Palier actuel', stage ? [
         node('p', { class: 'metric' }, `${stage.cycleMin} min par cycle`),
-        node('span', { class: 'tag' }, stage.status),
+        node('p', { class: 'stage-status' }, stage.status),
         facts([['Course', duration(stage.runSec)], ['Récupération', duration(stage.walkSec)],
           ['Boucles cibles', stage.loops], ['Vitesse de référence', value(data.speed, 'km/h')],
           ['Volume cible du bloc', kilometers(stage.targetKm)]]),
@@ -166,8 +180,7 @@ function home() {
           [coverage('Volume du bloc cette semaine', week.blockKnown, week.count), kilometers(week.blockKm, week.blockEstimated)]
         ]), quiet(`Semaine du ${dateLabel(weekStart)} au ${dateLabel(stats.shift(weekStart, 6))}.`),
         all.blockEstimated ? quiet(distanceNote) : null
-      ] : unavailable('Volumes et séances non publiés.'))),
-    node('div', { class: 'section' }, planCard(data.next)),
+      ] : unavailable('Volumes et séances non publiés.')))),
     fullDashboard() && data.warnings.length ? node('div', { class: 'section' }, section('Points à vérifier',
       node('ul', {}, data.warnings.map(warning => node('li', {}, warning))))) : null];
 }
@@ -176,7 +189,7 @@ function roadmap() {
   const stages = data.roadmap;
   const progress = fullDashboard() || data.enabled.stageProgress;
   const labels = stages.map(stage => `${stage.cycleMin} min`);
-  return [intro('Trajectoire', 'Paliers du programme', 'Cibles indicatives : seule une décision explicite valide un palier.'),
+  return [intro('Paliers du programme', 'Cibles indicatives : seule une décision explicite valide un palier.'),
     node('div', { class: 'grid' },
       section('Durée prévue des cycles', plot('Durée des cycles par palier', labels, [['Cycle (min)', stages.map(s => s.cycleMin)]])),
       section('Volume cible du bloc', plot('Volume cible par palier', labels, [['Course (km)', stages.map(s => s.targetKm)]]))),
@@ -209,7 +222,7 @@ function cumulative(sessions, key) {
 }
 
 function statistics() {
-  const heading = intro('Tendances', 'Statistiques', 'Les valeurs manquantes restent inconnues ; les cumuls portent sur les séances renseignées.');
+  const heading = intro('Statistiques', 'Les valeurs manquantes restent inconnues ; les cumuls portent sur les séances renseignées.');
   if (!fullDashboard() && !data.enabled.sessionSummaries) return [heading, section('Accès restreint', unavailable('Statistiques personnelles non publiées.'))];
   const cutoff = [data.sessions[0]?.date, todayIso].filter(Boolean).sort().at(-1);
   const sessions = stats.filterPeriod(data.sessions, period, cutoff).reverse();
@@ -257,7 +270,7 @@ function statistics() {
 }
 
 function history() {
-  const heading = intro('Journal', 'Historique', 'Les séances réalisées, de la plus récente à la plus ancienne.');
+  const heading = intro('Historique', 'Les séances réalisées, de la plus récente à la plus ancienne.');
   if (!fullDashboard() && !data.enabled.sessionSummaries) return [heading, section('Accès restreint', unavailable('Historique personnel non publié.'))];
   const input = (label, key) => control(label, node('input', { type: 'date', value: filters[key] }), val => { filters[key] = val; });
   const choices = (label, key, values) => select(label, [['', 'Tous'], ...values.map(val => [val, val])],
@@ -291,7 +304,7 @@ function sessionFacts(s) {
     ['Volume couru du bloc', kilometers(s.blockKm, s.blockEstimated)],
     ['Distance totale de séance, marche comprise', kilometers(s.totalKm, s.totalEstimated)],
     ['Distance courue, hors bloc compris', kilometers(s.totalRunKm)], ['Temps couru, hors bloc compris', duration(s.totalRunSec)]
-  ]);
+  ], 'factlist session-facts');
 }
 
 function repetitionChart(title, first, second) {
@@ -305,11 +318,11 @@ function repetitionChart(title, first, second) {
 
 function detail(id) {
   const s = data.sessions.find(session => session.id === id);
-  const back = node('a', { href: '#historique' }, '← Historique');
-  if (!s) return [intro('Journal', 'Séance indisponible', 'Cette fiche n’est pas disponible.'), back];
-  const header = intro('Fiche de séance', dateLabel(s.date, { dateStyle: 'full' }),
+  const back = node('a', { href: '#historique', class: 'back-link' }, 'Retour à l’historique');
+  if (!s) return [back, intro('Séance indisponible', 'Cette fiche n’est pas disponible.')];
+  const header = intro(dateLabel(s.date, { dateStyle: 'full' }),
     fullDashboard() ? `${s.type ?? 'Type inconnu'} · ${s.environment ?? 'environnement inconnu'}` : 'Résumé public de la séance');
-  if (!fullDashboard()) return [header, back, node('div', { class: 'section' }, section('En bref', sessionFacts(s),
+  if (!fullDashboard()) return [back, header, node('div', { class: 'section' }, section('En bref', sessionFacts(s),
     s.blockEstimated || s.totalEstimated ? quiet(distanceNote) : null))];
   const similar = data.sessions.filter(other => stats.comparable(s, other));
   const other = similar.find(item => item.id === compareId);
@@ -321,14 +334,14 @@ function detail(id) {
   ] : null;
   const planned = s.planned ?? {};
   const format = (run, walk) => run && walk ? `${clock(run)} / ${clock(walk)}` : '—';
-  return [header, back, node('div', { class: 'stack section' },
-    section('Prévu et réalisé', table('Prévu et réalisé', ['Indicateur', 'Prévu ou proposé', 'Réalisé'], [
+  return [back, header, node('div', { class: 'stack section' },
+    section('Prévu et réalisé', sessionFacts(s), table('Prévu et réalisé', ['Indicateur', 'Prévu ou proposé', 'Réalisé'], [
       ['Boucles / phases de course', value(planned.reps), repCount(s)],
       ['Course / récupération par cycle', format(planned.runSec, planned.walkSec), format(s.runFormatSec, s.walkFormatSec)],
       ['Vitesse', value(planned.speed, 'km/h'), s.speedLabel ? `${s.speedLabel} km/h${s.speedMode ? ` · ${s.speedMode}` : ''}` : '—'],
       ['Durée totale', duration(planned.totalSec), duration(s.duration)],
       ['Course dans le bloc', duration(planned.reps && planned.runSec ? planned.reps * planned.runSec : null), duration(s.runSec)]
-    ]), sessionFacts(s),
+    ]),
     quiet(`Volume du bloc : ${s.blockSource ?? 'inconnu'}. Temps couru : ${s.runSource ?? 'inconnu'}. Distance totale : ${s.totalSource ?? 'inconnue'}.`),
     quiet(`Distance brute Garmin : ${kilometers(stats.finite(s.garminMeters) ? s.garminMeters / 1000 : null)}${s.environment === 'tapis' ? ' (mesure imprécise sur tapis)' : ''}.`)),
     section('Cardio', facts([['FC moyenne estimée (laps pondérés)', bpm(s.heartAverage)], ['FC maximale enregistrée', bpm(s.heartPeak)]]),
@@ -360,7 +373,7 @@ function detail(id) {
 }
 
 function calendar() {
-  const header = intro('Entraînement et récupération', 'Calendrier', 'Les séances et jours de récupération n’apparaissent que s’ils sont renseignés.');
+  const header = intro('Calendrier', 'Les séances et jours de récupération n’apparaissent que s’ils sont renseignés.');
   if (!fullDashboard() && !data.enabled.sessionSummaries && !data.enabled.plannedDates) {
     return [header, section('Accès restreint', unavailable('Calendrier personnel non publié.'))];
   }
@@ -404,7 +417,7 @@ function calendar() {
   const dateSessions = data.sessions.filter(s => s.date === selectedDay);
   const datePlan = selectedDay && selectedDay === data.next?.date;
   const dateRest = data.rest.includes(selectedDay);
-  return [header, node('div', { class: 'stack' }, section(dateLabel(month, { month: 'long', year: 'numeric' }),
+  return [header, node('div', { class: 'calendar-layout' }, section(dateLabel(month, { month: 'long', year: 'numeric' }),
     node('div', { class: 'navrow' },
       button('← Précédent', () => changeMonth(-1), { 'data-month': '-1' }),
       button('Suivant →', () => changeMonth(1), { 'data-month': '1' })),
@@ -420,7 +433,7 @@ function calendar() {
 
 function method() {
   const final = data.roadmap.at(-1);
-  return [intro('Le cadre', 'Méthodologie', 'L’endurance du Backyard, la répétition sous-maximale du Grease The Groove.'),
+  return [intro('Méthodologie', 'L’endurance du Backyard, la répétition sous-maximale du Grease The Groove.'),
     node('div', { class: 'stack' },
       section('Objectif et règles', fullDashboard() ? node('p', { class: 'prose' }, data.methodology) :
         node('p', {}, `Deux tiers de course, un tiers de récupération. Référence : ${value(data.speed, 'km/h')}. Objectif : ${final.loops} cycles de ${final.cycleMin} min. Les paliers sont des cibles ; leur validation est explicite.`)),
