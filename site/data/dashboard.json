@@ -303,6 +303,11 @@
       "speedLabel": "8-11 puis 9",
       "speedMode": "variable",
       "speed": null,
+      "recordedSpeed": {
+        "source": "Garmin",
+        "kmh": 9.281467253499743,
+        "scope": "block"
+      },
       "duration": 2581.9090000000006,
       "garminMeters": 5061.320000000001,
       "totalKm": 5.06132,
@@ -10744,7 +10749,7 @@
       "muscularFatigue": "Pas plus fatigué que si j’avais marché 5 km.",
       "j1": null,
       "j2": null,
-      "recoveryStatus": null,
+      "recoveryStatus": "À H+12 : aucune douleur, jambes un peu lourdes ; se sent capable de refaire la séance.",
       "planned": {
         "reps": 10,
         "runSec": 120,
@@ -10772,7 +10777,12 @@
           },
           "actualSpeed": null,
           "blockKm": 0.33707,
-          "blockEstimated": true
+          "blockEstimated": true,
+          "recordedSpeed": {
+            "source": "Garmin",
+            "kmh": 8.499373364115096,
+            "scope": "phase"
+          }
         },
         {
           "index": 2,
@@ -10794,7 +10804,12 @@
           },
           "actualSpeed": null,
           "blockKm": 0.34705,
-          "blockEstimated": true
+          "blockEstimated": true,
+          "recordedSpeed": {
+            "source": "Garmin",
+            "kmh": 8.947889953596253,
+            "scope": "phase"
+          }
         },
         {
           "index": 3,
@@ -10816,7 +10831,12 @@
           },
           "actualSpeed": null,
           "blockKm": 0.33672,
-          "blockEstimated": true
+          "blockEstimated": true,
+          "recordedSpeed": {
+            "source": "Garmin",
+            "kmh": 9.492299882881344,
+            "scope": "phase"
+          }
         },
         {
           "index": 4,
@@ -10838,7 +10858,12 @@
           },
           "actualSpeed": null,
           "blockKm": 0.33996,
-          "blockEstimated": true
+          "blockEstimated": true,
+          "recordedSpeed": {
+            "source": "Garmin",
+            "kmh": 8.765897176521165,
+            "scope": "phase"
+          }
         },
         {
           "index": 5,
@@ -10860,7 +10885,12 @@
           },
           "actualSpeed": null,
           "blockKm": 0.33411,
-          "blockEstimated": true
+          "blockEstimated": true,
+          "recordedSpeed": {
+            "source": "Garmin",
+            "kmh": 9.220396796983618,
+            "scope": "phase"
+          }
         },
         {
           "index": 6,
@@ -10882,7 +10912,12 @@
           },
           "actualSpeed": null,
           "blockKm": 0.34093,
-          "blockEstimated": true
+          "blockEstimated": true,
+          "recordedSpeed": {
+            "source": "Garmin",
+            "kmh": 9.767057128463472,
+            "scope": "phase"
+          }
         },
         {
           "index": 7,
@@ -10904,7 +10939,12 @@
           },
           "actualSpeed": null,
           "blockKm": 0.3383,
-          "blockEstimated": true
+          "blockEstimated": true,
+          "recordedSpeed": {
+            "source": "Garmin",
+            "kmh": 9.251931768926708,
+            "scope": "phase"
+          }
         },
         {
           "index": 8,
@@ -10926,7 +10966,12 @@
           },
           "actualSpeed": null,
           "blockKm": 0.33708,
-          "blockEstimated": true
+          "blockEstimated": true,
+          "recordedSpeed": {
+            "source": "Garmin",
+            "kmh": 9.45101859403211,
+            "scope": "phase"
+          }
         },
         {
           "index": 9,
@@ -10948,7 +10993,12 @@
           },
           "actualSpeed": null,
           "blockKm": 0.33862000000000003,
-          "blockEstimated": true
+          "blockEstimated": true,
+          "recordedSpeed": {
+            "source": "Garmin",
+            "kmh": 9.624344910599115,
+            "scope": "phase"
+          }
         },
         {
           "index": 10,
@@ -10970,7 +11020,12 @@
           },
           "actualSpeed": null,
           "blockKm": 0.34482999999999997,
-          "blockEstimated": true
+          "blockEstimated": true,
+          "recordedSpeed": {
+            "source": "Garmin",
+            "kmh": 10.12202915563816,
+            "scope": "phase"
+          }
         },
         {
           "index": 11,
@@ -10985,7 +11040,12 @@
           "recovery": null,
           "actualSpeed": null,
           "blockKm": 0.36521,
-          "blockEstimated": true
+          "blockEstimated": true,
+          "recordedSpeed": {
+            "source": "Garmin",
+            "kmh": 9.181057271423873,
+            "scope": "phase"
+          }
         }
       ],
       "loopsConfirmed": true,

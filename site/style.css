@@ -160,6 +160,11 @@ ul.notice { padding-inline-start: 2rem; }
 .table-wrap { min-width: 0; overflow-x: auto; scrollbar-color: var(--control) var(--background); }
 .table-hint { display: none; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; text-align: left; }
+.speed-reading { display: block; font-weight: 650; }
+.speed-reading small { display: block; color: inherit; font-size: .8rem; font-weight: 400; }
+.speed-reading + .speed-reading { margin-block-start: .45rem; }
+.speed-reading-declared { color: var(--accent); }
+.speed-reading-recorded { color: var(--series-secondary); }
 th, td { padding: .64rem .8rem; border-block-end: 1px solid var(--line); vertical-align: top; }
 th { background: #e2e7f2; color: var(--text); font-size: .78rem; font-weight: 680; }
 td { background: var(--paper); font-size: .875rem; }

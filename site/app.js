@@ -337,6 +337,26 @@ function statistics() {
     cardio, feelings)];
 }
 
+const speedReading = (source, amount, label) => node('span', { class: `speed-reading speed-reading-${source}` },
+  `${value(amount)} km/h`, node('small', {}, label));
+
+function recordedSpeedReading(speed, environment) {
+  if (!speed) return null;
+  const estimated = speed.source === 'Garmin' && environment === 'tapis';
+  const scope = { block: 'phases courues', session: 'séance entière' }[speed.scope];
+  const label = [speed.source, estimated ? 'estimation sur tapis' : null, scope].filter(Boolean).join(' · ');
+  return speedReading('recorded', estimated ? `≈ ${value(speed.kmh)}` : speed.kmh, label);
+}
+
+function sessionSpeed(session) {
+  const declared = session.speedLabel ?? session.speed;
+  if (declared == null && !session.recordedSpeed) return '—';
+  return [
+    declared != null ? speedReading('declared', declared, `Déclarée${session.speedMode ? ` · ${session.speedMode}` : ''}`) : null,
+    recordedSpeedReading(session.recordedSpeed, session.environment)
+  ];
+}
+
 function history() {
   const heading = intro('Historique', 'Les séances réalisées, de la plus récente à la plus ancienne.');
   if (!fullDashboard() && !data.enabled.sessionSummaries) return [heading, section('Accès restreint', unavailable('Historique personnel non publié.'))];
@@ -353,12 +373,12 @@ function history() {
     select('Rôle de séance', [['', 'Tous'], ...kinds], filters.kind, val => { filters.kind = val; }),
     fullDashboard() ? [choices('Type', 'type', unique('type')), choices('Environnement', 'environment', unique('environment'))] : null),
   quiet(`${sessions.length} séance(s)`),
-  sessions.length ? table('Historique des séances', ['Date', 'Rôle', 'Palier', ...(fullDashboard() ? ['Type', 'Boucles prévues / phases réalisées', 'Vitesse déclarée'] : ['Phases de course / boucles']),
+  sessions.length ? table('Historique des séances', ['Date', 'Rôle', 'Palier', ...(fullDashboard() ? ['Type', 'Boucles prévues / phases réalisées', 'Vitesse'] : ['Phases de course / boucles']),
     'Durée totale', 'Temps couru · bloc', 'Distance bloc / totale', ...(fullDashboard() ? ['FC moyenne* / max', 'Ressenti', 'Récupération'] : [])],
   sessions.map(s => [
     link(s), sessionRole(s), value(s.cycleMin, 'min'),
     ...(fullDashboard() ? [`${s.type ?? 'Type inconnu'} · ${s.environment ?? 'environnement inconnu'}`, `${value(s.planned?.reps)} / ${repCount(s)}`,
-      s.speedLabel ? `${s.speedLabel} km/h${s.speedMode ? ` · ${s.speedMode}` : ''}` : '—'] : [value(s.reps)]),
+      sessionSpeed(s)] : [value(s.reps)]),
     duration(s.duration), duration(s.runSec), `${kilometers(s.blockKm, s.blockEstimated)} / ${kilometers(s.totalKm, s.totalEstimated)}`,
     ...(fullDashboard() ? [`${bpm(s.heartAverage)} / ${bpm(s.heartPeak)}`, s.feeling ?? '—',
       s.recoveryStatus ?? (s.j1 || s.j2 ? 'Renseignée, voir fiche' : 'Inconnue')] : [])
@@ -373,7 +393,8 @@ function sessionFacts(s) {
     ['Durée totale', duration(s.duration)], ['Course dans le bloc', duration(s.runSec)],
     ['Volume couru du bloc', kilometers(s.blockKm, s.blockEstimated)],
     ['Distance totale de séance, marche comprise', kilometers(s.totalKm, s.totalEstimated)],
-    ['Distance courue, hors bloc compris', kilometers(s.totalRunKm)], ['Temps couru, hors bloc compris', duration(s.totalRunSec)]
+    ['Distance courue, hors bloc compris', kilometers(s.totalRunKm)], ['Temps couru, hors bloc compris', duration(s.totalRunSec)],
+    ...(fullDashboard() && s.planned?.speed == null ? [['Vitesse', sessionSpeed(s)]] : [])
   ], 'factlist session-facts');
 }
 
@@ -385,9 +406,6 @@ function repetitionChart(title, first, second) {
     : [['FC moyenne en course (bpm)', metric(first)], ['Baisse pendant la marche (bpm)', first.loops.map(loop => loop.recovery?.heartDrop ?? null)]];
   return plot(title, labels, sets);
 }
-
-const declaredSpeed = session => session.speedLabel
-  ? `${session.speedLabel} km/h${session.speedMode ? ` · ${session.speedMode}` : ''}` : '—';
 
 function detail(id) {
   const s = data.sessions.find(session => session.id === id);
@@ -412,14 +430,13 @@ function detail(id) {
     planned.reps != null ? ['Boucles / phases de course', value(planned.reps), repCount(s)] : null,
     planned.runSec && planned.walkSec ? ['Course / récupération par cycle', format(planned.runSec, planned.walkSec),
       format(s.runFormatSec, s.walkFormatSec)] : null,
-    planned.speed != null ? ['Vitesse', value(planned.speed, 'km/h'), declaredSpeed(s)] : null,
+    planned.speed != null ? ['Vitesse', value(planned.speed, 'km/h'), sessionSpeed(s)] : null,
     planned.totalSec != null ? ['Durée totale', duration(planned.totalSec), duration(s.duration)] : null,
     planned.reps && planned.runSec ? ['Course dans le bloc', duration(planned.reps * planned.runSec), duration(s.runSec)] : null
   ].filter(Boolean);
   return [back, header, node('div', { class: 'stack section' },
     section(plannedRows.length ? 'Prévu et réalisé' : 'Bilan de la séance', sessionFacts(s),
     plannedRows.length ? table('Prévu et réalisé', ['Indicateur', planned.label ?? 'Prévu', 'Réalisé'], plannedRows) : null,
-    s.speedLabel ? quiet(`Vitesse déclarée : ${declaredSpeed(s)}.`) : null,
     s.blockEstimated || s.totalEstimated ? quiet(distanceNote) : null,
     s.runSource ? quiet(`Temps couru dans le bloc : ${s.runSource}.`) : null),
     section('Cardio', facts([['FC moyenne estimée (laps pondérés)', bpm(s.heartAverage)], ['FC maximale enregistrée', bpm(s.heartPeak)]]),
@@ -428,9 +445,12 @@ function detail(id) {
     section('Boucles et récupération', s.loops.length ? [
       quiet(`${s.loopsConfirmed ? '' : 'Associations de laps à confirmer. '}La baisse de FC est mesurée entre le début et la fin du lap de marche.`),
       repetitionChart('Fréquence cardiaque et récupération par boucle', s),
-      table('Boucles de la séance', ['Boucle', 'Laps', 'Course', 'Marche', 'Vitesse réelle', 'Volume', 'FC moyenne course', 'FC moyenne marche', 'Baisse marche'],
+       table('Boucles de la séance', ['Boucle', 'Laps', 'Course', 'Marche', 'Vitesse', 'Volume', 'FC moyenne course', 'FC moyenne marche', 'Baisse marche'],
         s.loops.map(loop => [loop.index, `${loop.effort.index} / ${loop.recovery?.index ?? '—'}`, duration(loop.effort.sec), duration(loop.recovery?.sec),
-          value(loop.actualSpeed, 'km/h'), kilometers(loop.blockKm, loop.blockEstimated), bpm(loop.effort.average),
+           !loop.recordedSpeed && loop.actualSpeed == null ? '—' : [
+             loop.actualSpeed == null ? null : speedReading('declared', loop.actualSpeed, 'Déclarée'),
+             recordedSpeedReading(loop.recordedSpeed, s.environment)
+           ], kilometers(loop.blockKm, loop.blockEstimated), bpm(loop.effort.average),
           bpm(loop.recovery?.average), bpm(loop.recovery?.heartDrop)]))
     ] : unavailable('Aucune association de laps disponible.'),
     s.laps.length ? node('details', {}, node('summary', {}, `Tous les laps Garmin (${s.laps.length})`),
