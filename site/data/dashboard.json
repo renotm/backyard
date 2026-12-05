@@ -1,0 +1,184 @@
+{
+  "mode": "public",
+  "enabled": {
+    "stageProgress": false,
+    "sessionSummaries": false,
+    "plannedDates": false
+  },
+  "speed": 10,
+  "roadmap": [
+    {
+      "cycleMin": 3,
+      "runSec": 120,
+      "walkSec": 60,
+      "loops": 10,
+      "loopKm": 0.3333333333333333,
+      "targetKm": 3.33,
+      "blockSec": 1800,
+      "totalSec": 2700
+    },
+    {
+      "cycleMin": 4,
+      "runSec": 160,
+      "walkSec": 80,
+      "loops": 10,
+      "loopKm": 0.4444444444444444,
+      "targetKm": 4.44,
+      "blockSec": 2400,
+      "totalSec": 3300
+    },
+    {
+      "cycleMin": 5,
+      "runSec": 200,
+      "walkSec": 100,
+      "loops": 10,
+      "loopKm": 0.5555555555555556,
+      "targetKm": 5.56,
+      "blockSec": 3000,
+      "totalSec": 3900
+    },
+    {
+      "cycleMin": 6,
+      "runSec": 240,
+      "walkSec": 120,
+      "loops": 10,
+      "loopKm": 0.6666666666666666,
+      "targetKm": 6.67,
+      "blockSec": 3600,
+      "totalSec": 4500
+    },
+    {
+      "cycleMin": 7,
+      "runSec": 280,
+      "walkSec": 140,
+      "loops": 10,
+      "loopKm": 0.7777777777777778,
+      "targetKm": 7.78,
+      "blockSec": 4200,
+      "totalSec": 5100
+    },
+    {
+      "cycleMin": 8,
+      "runSec": 320,
+      "walkSec": 160,
+      "loops": 10,
+      "loopKm": 0.8888888888888888,
+      "targetKm": 8.89,
+      "blockSec": 4800,
+      "totalSec": 5700
+    },
+    {
+      "cycleMin": 9,
+      "runSec": 360,
+      "walkSec": 180,
+      "loops": 10,
+      "loopKm": 1,
+      "targetKm": 10,
+      "blockSec": 5400,
+      "totalSec": 6300
+    },
+    {
+      "cycleMin": 10,
+      "runSec": 400,
+      "walkSec": 200,
+      "loops": 10,
+      "loopKm": 1.1111111111111112,
+      "targetKm": 11.11,
+      "blockSec": 6000,
+      "totalSec": 6900
+    },
+    {
+      "cycleMin": 15,
+      "runSec": 600,
+      "walkSec": 300,
+      "loops": 8,
+      "loopKm": 1.6666666666666667,
+      "targetKm": 13.33,
+      "blockSec": 7200,
+      "totalSec": 8100
+    },
+    {
+      "cycleMin": 20,
+      "runSec": 800,
+      "walkSec": 400,
+      "loops": 7,
+      "loopKm": 2.2222222222222223,
+      "targetKm": 15.56,
+      "blockSec": 8400,
+      "totalSec": 9300
+    },
+    {
+      "cycleMin": 25,
+      "runSec": 1000,
+      "walkSec": 500,
+      "loops": 6,
+      "loopKm": 2.7777777777777777,
+      "targetKm": 16.67,
+      "blockSec": 9000,
+      "totalSec": 9900
+    },
+    {
+      "cycleMin": 30,
+      "runSec": 1200,
+      "walkSec": 600,
+      "loops": 6,
+      "loopKm": 3.3333333333333335,
+      "targetKm": 20,
+      "blockSec": 10800,
+      "totalSec": 11700
+    },
+    {
+      "cycleMin": 35,
+      "runSec": 1400,
+      "walkSec": 700,
+      "loops": 6,
+      "loopKm": 3.888888888888889,
+      "targetKm": 23.33,
+      "blockSec": 12600,
+      "totalSec": 13500
+    },
+    {
+      "cycleMin": 40,
+      "runSec": 1600,
+      "walkSec": 800,
+      "loops": 6,
+      "loopKm": 4.444444444444445,
+      "targetKm": 26.67,
+      "blockSec": 14400,
+      "totalSec": 15300
+    },
+    {
+      "cycleMin": 45,
+      "runSec": 1800,
+      "walkSec": 900,
+      "loops": 6,
+      "loopKm": 5,
+      "targetKm": 30,
+      "blockSec": 16200,
+      "totalSec": 17100
+    },
+    {
+      "cycleMin": 55,
+      "runSec": 2200,
+      "walkSec": 1100,
+      "loops": 5,
+      "loopKm": 6.111111111111111,
+      "targetKm": 30.56,
+      "blockSec": 16500,
+      "totalSec": 17400
+    },
+    {
+      "cycleMin": 60,
+      "runSec": 2400,
+      "walkSec": 1200,
+      "loops": 5,
+      "loopKm": 6.666666666666667,
+      "targetKm": 33.33,
+      "blockSec": 18000,
+      "totalSec": 18900
+    }
+  ],
+  "sessions": [],
+  "next": null,
+  "rest": []
+}
