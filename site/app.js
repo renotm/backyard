@@ -54,7 +54,7 @@ const intro = (eyebrow, title, lead) => node('div', { class: 'intro' },
   node('p', { class: 'eyebrow' }, eyebrow), node('h1', {}, title), node('p', {}, lead));
 const quiet = text => node('p', { class: 'quiet' }, text);
 const unavailable = text => quiet(text ?? 'Données insuffisantes sur cette période.');
-const local = () => data.mode === 'local';
+const fullDashboard = () => data.mode === 'local' || data.fullDashboard === true;
 const link = session => node('a', { href: `#seance/${session.id}` }, dateLabel(session.date));
 const facts = rows => node('dl', { class: 'factlist' },
   rows.map(([label, detail]) => node('div', {}, node('dt', {}, label), node('dd', {}, detail ?? '—'))));
@@ -116,7 +116,7 @@ function plot(title, labels, sets, options = {}) {
 }
 
 function planCard(plan) {
-  if (!plan) return section('Prochaine séance', unavailable(local() || data.enabled.plannedDates
+  if (!plan) return section('Prochaine séance', unavailable(fullDashboard() || data.enabled.plannedDates
     ? 'Aucune séance planifiée.' : 'Calendrier prévisionnel non publié.'));
   const phases = [['warm', 'Échauffement', plan.warmupSec],
     ...Array.from({ length: plan.reps }, () => [['run', 'Course', plan.runSec], ['walk', 'Récupération', plan.walkSec]]).flat(),
@@ -158,8 +158,8 @@ function home() {
           ['Boucles cibles', stage.loops], ['Vitesse de référence', value(data.speed, 'km/h')],
           ['Volume cible du bloc', kilometers(stage.targetKm)]]),
         quiet(`Trajectoire : ${stage.cycleMin} → ${goal.cycleMin} min par cycle · ${kilometers(stage.targetKm)} → ${kilometers(goal.targetKm)} par bloc.`)
-      ] : unavailable(local() ? 'Palier actuel indéterminé.' : 'Progression personnelle non publiée.')),
-      section('Charge d’entraînement', local() || data.enabled.sessionSummaries ? [
+      ] : unavailable(fullDashboard() ? 'Palier actuel indéterminé.' : 'Progression personnelle non publiée.')),
+      section('Charge d’entraînement', fullDashboard() || data.enabled.sessionSummaries ? [
         facts([
           ['Séances réalisées', all.count], ['Séances de la semaine', week.count],
           [coverage('Volume cumulé du bloc', all.blockKnown, all.count), kilometers(all.blockKm, all.blockEstimated)],
@@ -168,13 +168,13 @@ function home() {
         all.blockEstimated ? quiet(distanceNote) : null
       ] : unavailable('Volumes et séances non publiés.'))),
     node('div', { class: 'section' }, planCard(data.next)),
-    local() && data.warnings.length ? node('div', { class: 'section' }, section('Points à vérifier',
+    fullDashboard() && data.warnings.length ? node('div', { class: 'section' }, section('Points à vérifier',
       node('ul', {}, data.warnings.map(warning => node('li', {}, warning))))) : null];
 }
 
 function roadmap() {
   const stages = data.roadmap;
-  const progress = local() || data.enabled.stageProgress;
+  const progress = fullDashboard() || data.enabled.stageProgress;
   const labels = stages.map(stage => `${stage.cycleMin} min`);
   return [intro('Trajectoire', 'Paliers du programme', 'Cibles indicatives : seule une décision explicite valide un palier.'),
     node('div', { class: 'grid' },
@@ -210,7 +210,7 @@ function cumulative(sessions, key) {
 
 function statistics() {
   const heading = intro('Tendances', 'Statistiques', 'Les valeurs manquantes restent inconnues ; les cumuls portent sur les séances renseignées.');
-  if (!local() && !data.enabled.sessionSummaries) return [heading, section('Accès restreint', unavailable('Statistiques personnelles non publiées.'))];
+  if (!fullDashboard() && !data.enabled.sessionSummaries) return [heading, section('Accès restreint', unavailable('Statistiques personnelles non publiées.'))];
   const cutoff = [data.sessions[0]?.date, todayIso].filter(Boolean).sort().at(-1);
   const sessions = stats.filterPeriod(data.sessions, period, cutoff).reverse();
   const summary = stats.totals(sessions);
@@ -222,11 +222,11 @@ function statistics() {
     weeks.push(knownWeeks.find(entry => entry.date === week) ?? { date: week, ...stats.totals([]) });
   }
   const months = stats.groups(sessions, 'month');
-  const cardio = local() ? section('Fréquence cardiaque par séance',
+  const cardio = fullDashboard() ? section('Fréquence cardiaque par séance',
     plot('Fréquence cardiaque par séance', labels, [['FC moyenne estimée', sessions.map(s => s.heartAverage)],
       ['FC maximale', sessions.map(s => s.heartPeak)]]),
     quiet('Moyenne estimée par pondération des laps par leur durée. Détail par répétition et comparaison à format et vitesse identiques dans les fiches.')) : null;
-  const feelings = local() ? section('Ressenti et récupération',
+  const feelings = fullDashboard() ? section('Ressenti et récupération',
     plot('Évolution des scores déclarés', labels, [['Difficulté déclarée (/10)', sessions.map(s => s.effortScore)]], { score: true }),
     sessions.length ? table('Ressenti', ['Séance', 'Difficulté', 'Respiration', 'Fatigue musculaire', 'J+1', 'J+2'],
       sessions.map(s => [link(s), s.effortScore == null ? s.feeling ?? '—' : `${value(s.effortScore)}/10${s.feeling ? ` · ${s.feeling}` : ''}`,
@@ -258,7 +258,7 @@ function statistics() {
 
 function history() {
   const heading = intro('Journal', 'Historique', 'Les séances réalisées, de la plus récente à la plus ancienne.');
-  if (!local() && !data.enabled.sessionSummaries) return [heading, section('Accès restreint', unavailable('Historique personnel non publié.'))];
+  if (!fullDashboard() && !data.enabled.sessionSummaries) return [heading, section('Accès restreint', unavailable('Historique personnel non publié.'))];
   const input = (label, key) => control(label, node('input', { type: 'date', value: filters[key] }), val => { filters[key] = val; });
   const choices = (label, key, values) => select(label, [['', 'Tous'], ...values.map(val => [val, val])],
     filters[key], val => { filters[key] = val; });
@@ -268,25 +268,25 @@ function history() {
     (!filters.environment || s.environment === filters.environment));
   return [heading, section('Séances réalisées', node('div', { class: 'filters' },
     input('Du', 'start'), input('Au', 'end'), choices('Palier (min)', 'stage', data.roadmap.map(s => s.cycleMin)),
-    local() ? [choices('Type', 'type', unique('type')), choices('Environnement', 'environment', unique('environment'))] : null),
+    fullDashboard() ? [choices('Type', 'type', unique('type')), choices('Environnement', 'environment', unique('environment'))] : null),
   quiet(`${sessions.length} séance(s)`),
-  sessions.length ? table('Historique des séances', ['Date', 'Palier', ...(local() ? ['Type', 'Boucles prévues / phases réalisées', 'Vitesse déclarée'] : ['Phases de course / boucles']),
-    'Durée totale', 'Temps couru · bloc', 'Distance bloc / totale', ...(local() ? ['FC moyenne* / max', 'Ressenti', 'Récupération'] : [])],
+  sessions.length ? table('Historique des séances', ['Date', 'Palier', ...(fullDashboard() ? ['Type', 'Boucles prévues / phases réalisées', 'Vitesse déclarée'] : ['Phases de course / boucles']),
+    'Durée totale', 'Temps couru · bloc', 'Distance bloc / totale', ...(fullDashboard() ? ['FC moyenne* / max', 'Ressenti', 'Récupération'] : [])],
   sessions.map(s => [
     link(s), value(s.cycleMin, 'min'),
-    ...(local() ? [`${s.type ?? 'Type inconnu'} · ${s.environment ?? 'environnement inconnu'}`, `${value(s.planned?.reps)} / ${repCount(s)}`,
+    ...(fullDashboard() ? [`${s.type ?? 'Type inconnu'} · ${s.environment ?? 'environnement inconnu'}`, `${value(s.planned?.reps)} / ${repCount(s)}`,
       s.speedLabel ? `${s.speedLabel} km/h${s.speedMode ? ` · ${s.speedMode}` : ''}` : '—'] : [value(s.reps)]),
     duration(s.duration), duration(s.runSec), `${kilometers(s.blockKm, s.blockEstimated)} / ${kilometers(s.totalKm, s.totalEstimated)}`,
-    ...(local() ? [`${bpm(s.heartAverage)} / ${bpm(s.heartPeak)}`, s.feeling ?? '—',
+    ...(fullDashboard() ? [`${bpm(s.heartAverage)} / ${bpm(s.heartPeak)}`, s.feeling ?? '—',
       s.recoveryStatus ?? (s.j1 || s.j2 ? 'Renseignée, voir fiche' : 'Inconnue')] : [])
   ])) : unavailable('Aucune séance ne correspond aux filtres.'),
-  local() ? quiet('* FC moyenne estimée à partir des moyennes de laps pondérées par leur durée.') : null,
+  fullDashboard() ? quiet('* FC moyenne estimée à partir des moyennes de laps pondérées par leur durée.') : null,
   sessions.some(s => s.blockEstimated || s.totalEstimated) ? quiet(distanceNote) : null)];
 }
 
 function sessionFacts(s) {
   return facts([
-    ['Palier', value(s.cycleMin, 'min')], ['Phases de course / boucles', local() ? repCount(s) : value(s.reps)],
+    ['Palier', value(s.cycleMin, 'min')], ['Phases de course / boucles', fullDashboard() ? repCount(s) : value(s.reps)],
     ['Durée totale', duration(s.duration)], ['Course dans le bloc', duration(s.runSec)],
     ['Volume couru du bloc', kilometers(s.blockKm, s.blockEstimated)],
     ['Distance totale de séance, marche comprise', kilometers(s.totalKm, s.totalEstimated)],
@@ -308,8 +308,8 @@ function detail(id) {
   const back = node('a', { href: '#historique' }, '← Historique');
   if (!s) return [intro('Journal', 'Séance indisponible', 'Cette fiche n’est pas disponible.'), back];
   const header = intro('Fiche de séance', dateLabel(s.date, { dateStyle: 'full' }),
-    local() ? `${s.type ?? 'Type inconnu'} · ${s.environment ?? 'environnement inconnu'}` : 'Résumé public de la séance');
-  if (!local()) return [header, back, node('div', { class: 'section' }, section('En bref', sessionFacts(s),
+    fullDashboard() ? `${s.type ?? 'Type inconnu'} · ${s.environment ?? 'environnement inconnu'}` : 'Résumé public de la séance');
+  if (!fullDashboard()) return [header, back, node('div', { class: 'section' }, section('En bref', sessionFacts(s),
     s.blockEstimated || s.totalEstimated ? quiet(distanceNote) : null))];
   const similar = data.sessions.filter(other => stats.comparable(s, other));
   const other = similar.find(item => item.id === compareId);
@@ -361,7 +361,7 @@ function detail(id) {
 
 function calendar() {
   const header = intro('Entraînement et récupération', 'Calendrier', 'Les séances et jours de récupération n’apparaissent que s’ils sont renseignés.');
-  if (!local() && !data.enabled.sessionSummaries && !data.enabled.plannedDates) {
+  if (!fullDashboard() && !data.enabled.sessionSummaries && !data.enabled.plannedDates) {
     return [header, section('Accès restreint', unavailable('Calendrier personnel non publié.'))];
   }
   const changeMonth = delta => {
@@ -396,7 +396,7 @@ function calendar() {
         'aria-pressed': String(date === selectedDay)
       });
     })));
-    if (local() || data.enabled.sessionSummaries) {
+    if (fullDashboard() || data.enabled.sessionSummaries) {
       weeks.push(node('p', { class: 'weekly' },
         `Semaine du ${dateLabel(week)} · ${aggregate.count} séance(s) · ${coverage('Volume du bloc', aggregate.blockKnown, aggregate.count)} : ${kilometers(aggregate.blockKm, aggregate.blockEstimated)}`));
     }
@@ -422,9 +422,9 @@ function method() {
   const final = data.roadmap.at(-1);
   return [intro('Le cadre', 'Méthodologie', 'L’endurance du Backyard, la répétition sous-maximale du Grease The Groove.'),
     node('div', { class: 'stack' },
-      section('Objectif et règles', local() ? node('p', { class: 'prose' }, data.methodology) :
+      section('Objectif et règles', fullDashboard() ? node('p', { class: 'prose' }, data.methodology) :
         node('p', {}, `Deux tiers de course, un tiers de récupération. Référence : ${value(data.speed, 'km/h')}. Objectif : ${final.loops} cycles de ${final.cycleMin} min. Les paliers sont des cibles ; leur validation est explicite.`)),
-      local() ? section('Évolutions du programme', node('p', { class: 'prose' }, data.journal)) : null)];
+      fullDashboard() ? section('Évolutions du programme', node('p', { class: 'prose' }, data.journal)) : null)];
 }
 
 const routes = { accueil: home, paliers: roadmap, statistiques: statistics, historique: history, calendrier: calendar, methode: method };
@@ -451,7 +451,7 @@ fetch('./data/dashboard.json').then(response => {
 }).then(dataset => {
   data = dataset;
   month = (data.sessions[0]?.date ?? data.next?.date ?? todayIso).slice(0, 7);
-  $('#mode').textContent = local() ? 'Carnet local' : 'Version publique';
+  $('#mode').textContent = data.mode === 'local' ? 'Carnet local' : 'Version publique';
   render();
   window.addEventListener('hashchange', () => render(true));
 }).catch(error => {
