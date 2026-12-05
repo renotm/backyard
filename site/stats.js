@@ -4,6 +4,9 @@
   const shift = (date, days) => new Date(Date.parse(date) + days * dayMs).toISOString().slice(0, 10);
   const monday = date => shift(date, -((new Date(date).getUTCDay() + 6) % 7));
   const finite = value => typeof value === 'number' && Number.isFinite(value);
+  const currentSessionKinds = ['spécifique', 'longue', 'entretien'];
+  const sessionKinds = [...currentSessionKinds, 'courte'];
+  const durationReferenceApplies = (stage, policy) => policy != null && finite(stage?.totalSec) && stage.totalSec > policy.thresholdSec;
   const sum = values => {
     const known = values.filter(finite);
     return known.length ? known.reduce((total, value) => total + value, 0) : null;
@@ -37,6 +40,16 @@
     };
   }
 
+  function blockByKind(sessions) {
+    return Object.fromEntries([...sessionKinds, 'non classée'].map(kind => {
+      const entries = sessions.filter(session =>
+        (sessionKinds.includes(session.sessionKind) ? session.sessionKind : 'non classée') === kind);
+      return [kind, { count: entries.length, km: sum(entries.map(session => session.blockKm)),
+        known: entries.filter(session => finite(session.blockKm)).length,
+        estimated: entries.some(session => session.blockEstimated) }];
+    }));
+  }
+
   function groups(sessions, period) {
     const buckets = new Map();
     for (const session of sessions) {
@@ -45,7 +58,9 @@
       buckets.get(key).push(session);
     }
     return [...buckets].sort(([first], [second]) => first.localeCompare(second))
-      .map(([date, entries]) => ({ date, ...totals(entries) }));
+      .map(([date, entries]) => ({
+        date, ...totals(entries), ...(period === 'week' ? { blockByKind: blockByKind(entries) } : {})
+      }));
   }
 
   function comparable(first, second) {
@@ -56,7 +71,8 @@
       ['speed', 'runFormatSec', 'walkFormatSec', 'reps'].every(key => first[key] === second[key]);
   }
 
-  const api = { shift, monday, finite, sum, max, filterPeriod, totals, groups, comparable };
+  const api = { shift, monday, finite, sum, max, filterPeriod, totals, groups, comparable,
+    currentSessionKinds, sessionKinds, durationReferenceApplies, blockByKind };
   if (typeof module !== 'undefined') module.exports = api;
   else root.dashboardStats = api;
 })(globalThis);

@@ -242,18 +242,52 @@
   ],
   "next": {
     "date": "2026-12-07",
+    "sessionKind": "spécifique",
     "warmupSec": 600,
     "reps": 10,
     "runSec": 120,
     "walkSec": 60,
     "speed": 10,
     "cooldownSec": 300,
-    "objective": "Comparer cardio et ressenti à effort constant.",
-    "conditions": "Réévaluer selon l’état après environ 48 h. Pas de 11e répétition. Ne pas forcer l’allure si elle cesse d’être confortable.",
-    "reason": "Précaution de reprise. Si bien assimilé, envisager 7 × (2:40/1:20), sans progression automatique.",
+    "objective": "Comparer la fréquence cardiaque et le ressenti à allure constante.",
+    "conditions": "Réévaluer la récupération après environ 48 h. Garder une allure confortable.",
+    "reason": null,
+    "cycles": [
+      {
+        "reps": 10,
+        "runSec": 120,
+        "walkSec": 60
+      }
+    ],
+    "runBlockSec": 1200,
     "blockKm": 3.3333333333333335,
     "totalSec": 2700
   },
+  "plans": [
+    {
+      "date": "2026-12-07",
+      "sessionKind": "spécifique",
+      "warmupSec": 600,
+      "reps": 10,
+      "runSec": 120,
+      "walkSec": 60,
+      "speed": 10,
+      "cooldownSec": 300,
+      "objective": "Comparer la fréquence cardiaque et le ressenti à allure constante.",
+      "conditions": "Réévaluer la récupération après environ 48 h. Garder une allure confortable.",
+      "reason": null,
+      "cycles": [
+        {
+          "reps": 10,
+          "runSec": 120,
+          "walkSec": 60
+        }
+      ],
+      "runBlockSec": 1200,
+      "blockKm": 3.3333333333333335,
+      "totalSec": 2700
+    }
+  ],
   "rest": [],
   "speed": 10,
   "sessions": [
@@ -262,6 +296,7 @@
       "date": "2026-12-05",
       "cycleMin": 3,
       "type": "Course à pied",
+      "sessionKind": null,
       "environment": "tapis",
       "reps": 11,
       "repsDetected": 11,
@@ -10711,9 +10746,10 @@
       "j2": null,
       "recoveryStatus": null,
       "planned": {
-        "reps": 3,
+        "reps": 10,
         "runSec": 120,
-        "walkSec": 60
+        "walkSec": 60,
+        "label": "Programme Garmin"
       },
       "loops": [
         {
@@ -11141,22 +11177,57 @@
           "heartDrop": -11
         }
       ],
-      "notes": "# Déclarations du 5 décembre\nSur tapis, mesure Garmin de distance/allure peu fiable. Départ à 8 km/h, progression jusqu'à 11 km/h, dernière à 9 km/h ; détail par boucle inconnu. Séance « franchement facile ». Fatigue après séance : « pas plus fatigué que si j'avais marché 5km ». 9–10 km/h assez tranquille. Douleur tibiale pendant cette séance non renseignée ; récupération J+1 et J+2 non renseignée. Capteur cardio non renseigné.",
-      "analysis": "# Analyse vérifiée du TCX\n22 laps, durée cumulée 2581.9 s (43.03 min), distance Garmin 5061.32 m (non fiable sur tapis), FC max 194 bpm. Premier lap 607,377 s, FC moyenne 110. Voir laps.csv pour toutes les mesures.\nLe fichier présente un échauffement présumé, puis 10 paires de laps longs/courts et un dernier lap long. L'analyse précédente avait compté 10 boucles en omettant les laps 20–21 ; elle ne doit pas servir de référence exhaustive. Le dernier lap pourrait être une 11e boucle ou une autre phase : à confirmer avec le coureur. FC moyenne des laps longs successifs : 137, 147, 154, 157, 164, 165, 164, 171, 173, 180, 178 bpm. Hausse non interprétable comme dérive à effort constant (vitesse variable déclarée). Pas de retour au calme clairement identifié.\n\n\n\n## Correction du 5 décembre 2026\n\nLe compte de dix était un résultat erroné de l’analyse initiale de ChatGPT, jamais un nombre annoncé par le coureur. Les dix premiers laps de course (2 à 20, pairs) alternent avec dix récupérations plus courtes. Le lap 22 dure 142,590 s, mesure 365,21 m et présente, après la transition initiale, une vitesse Garmin d’environ 9,5–9,9 km/h et une cadence stable autour de 82–85 unités/min dans le TCX, comparables aux autres laps de course. Il est donc retenu comme 11e phase de course ; aucune récupération distincte ne suit.\n\n- Durée totale enregistrée : **43 min 01,909 s**. Total des onze laps de course, transitions comprises : **24 min 20,209 s** ; lap de course le plus long : **2 min 23,148 s**. Les dix laps de récupération totalisent **8 min 34,323 s**. Le premier lap dure **10 min 07,377 s** et reste hors bloc.\n- Distance Garmin estimée sur tapis : **3 759,88 m** pour les onze laps de course ; **5 061,32 m** pour la séance entière (marche comprise). Les distances sont imprécises ; la vitesse réelle de chaque phase n’est pas connue. Le volume couru hors bloc n’est pas déterminé.\n- FC moyenne pondérée par durée des laps : **152 bpm** sur l’ensemble et **162 bpm** sur les laps de course (estimations arrondies) ; pics enregistrés : **194 bpm** et **191 bpm** respectivement. Vitesse variable : aucune interprétation comme dérive à effort constant.",
-      "decisions": [
-        "- 2026-12-05 : coureur rapporte 10 boucles faciles, vitesse progressive 8–11 puis 9. Ne pas interpréter la hausse de FC comme dérive à effort constant.",
-        "- 2026-12-05 : adoption du format chronométré 2/1 à 10 km/h (333 m), généralisation du ratio 2/3–1/3. Pas de progression en vitesse.",
-        "- 2026-12-05 : prochaine séance 10 répétitions, pas 11 ; référence à vitesse constante ; attendre environ 48 h pour observer adaptation musculosquelettique. Transition envisagée à 7 cycles de 4 min.",
-        "- 2026-12-05 : cardio observé en tendance, sans seuils théoriques imposés ; suivi médical déjà existant, pas de rappel systématique demandé.",
-        "- 2026-12-05 : correction de provenance et de comptage. Le nombre de dix attribué au coureur dans la première note était un comptage erroné de ChatGPT. L’analyse du TCX retient onze phases de course (laps pairs de 2 à 22), dont la dernière sans récupération enregistrée. Les distances Garmin servent d’estimation pour cette séance sur tapis : 3,76 km sur les laps de course, 5,06 km sur l’ensemble de la séance. Prochaine séance maintenue à dix répétitions ; palier non validé."
-      ],
-      "decision": null,
-      "anomalies": []
+      "notes": "La présence d’une douleur tibiale pendant la séance n’est pas renseignée.",
+      "analysis": "La dernière phase de course n’est suivie d’aucune récupération distincte enregistrée. Le premier lap est hors bloc ; le retour au calme n’est pas identifiable. Le capteur cardio utilisé n’est pas renseigné."
     }
   ],
-  "warnings": [],
-  "methodology": "Objectif : atteindre progressivement au maximum 5 cycles de 60 minutes (environ 33,33 km courus), en s'inspirant du Backyard officiel (6,706 km/h de cycle) et du Grease The Groove (efforts sous-maximaux répétés, sans épuisement). Format simplifié : 2/3 course, 1/3 marche, vitesse de référence 10 km/h si confortable. Écart de distance avec le Backyard officiel : 0,59 %. Sur tapis, programmer le temps plutôt que la distance.\n\nLes paliers sont des plafonds cibles, pas des prescriptions immédiates. Le palier 50 min a été omis dans la trajectoire retenue pour éviter une baisse de volume cible. À chaque transition, réduire le nombre de boucles pour ne pas augmenter simultanément le volume et la durée continue. Exemple : après 10 × 3 min, 7 × 4 min (3,11 km). Initialement 3 séances espacées ; éventuellement 4–5 jours/semaine après adaptation, non obligatoire. Validation proposée initialement : trois séances faciles au plafond ; à réévaluer explicitement, aucune validation automatique. Ressenti cible 2–3/10, conversation facile, réserve, pas de douleur ni fatigue inhabituelle à J+1/J+2. Échauffement environ 10 min (marche dynamique, mobilisation, trot léger), retour au calme 5 min.",
-  "journal": "# Journal des décisions\n- Phase de conception : mini-Backyard, ratio distance/temps officiel, objectif intermédiaire 10 cycles de 10 min, final 5 cycles de 60 min.\n- Reprise : cycles de 3 min (335 m théoriques initialement), première séance proposée 3 répétitions, 3 séances/semaine espacées.\n- 2026-12-05 : coureur rapporte 10 boucles faciles, vitesse progressive 8–11 puis 9. Ne pas interpréter la hausse de FC comme dérive à effort constant.\n- 2026-12-05 : adoption du format chronométré 2/1 à 10 km/h (333 m), généralisation du ratio 2/3–1/3. Pas de progression en vitesse.\n- 2026-12-05 : prochaine séance 10 répétitions, pas 11 ; référence à vitesse constante ; attendre environ 48 h pour observer adaptation musculosquelettique. Transition envisagée à 7 cycles de 4 min.\n- 2026-12-05 : cardio observé en tendance, sans seuils théoriques imposés ; suivi médical déjà existant, pas de rappel systématique demandé.\n- Initialisation du dossier : extraction exhaustive des laps TCX ; découverte d'un lap supplémentaire par rapport à l'analyse conversationnelle. Conserver les deux versions jusqu'à clarification.\n- 2026-12-05 : correction de provenance et de comptage. Le nombre de dix attribué au coureur dans la première note était un comptage erroné de ChatGPT. L’analyse du TCX retient onze phases de course (laps pairs de 2 à 22), dont la dernière sans récupération enregistrée. Les distances Garmin servent d’estimation pour cette séance sur tapis : 3,76 km sur les laps de course, 5,06 km sur l’ensemble de la séance. Prochaine séance maintenue à dix répétitions ; palier non validé.",
+  "planWarnings": [],
+  "weekPolicy": {
+    "thresholdSec": 7200,
+    "maxLong": 1,
+    "maxSpecific": 1,
+    "referenceSec": 3600,
+    "toleranceMinSec": 600,
+    "toleranceMaxSec": 900
+  },
+  "examples": [
+    [
+      "10 min",
+      "4 × 5 min",
+      "4 × 10 min",
+      "10 × 10 min"
+    ],
+    [
+      "15 min",
+      "4 × 10 min",
+      "3 × 15 min",
+      "8 × 15 min"
+    ],
+    [
+      "20 min",
+      "4 × 10 min",
+      "2 × 20 min",
+      "7 × 20 min"
+    ],
+    [
+      "30 min",
+      "3 × 15 min",
+      "1 à 2 × 30 min",
+      "6 × 30 min"
+    ],
+    [
+      "45 min",
+      "2 × 20 min",
+      "1 × 45 min",
+      "6 × 45 min"
+    ],
+    [
+      "60 min",
+      "2 × 20 min",
+      "1 × 60 min",
+      "5 × 60 min"
+    ]
+  ],
   "aggregates": {
     "overall": {
       "count": 1,
@@ -11192,7 +11263,39 @@
         "distanceKnown": 1,
         "distanceEstimated": true,
         "longest": 143.148,
-        "reps": 11
+        "reps": 11,
+        "blockByKind": {
+          "spécifique": {
+            "count": 0,
+            "km": null,
+            "known": 0,
+            "estimated": false
+          },
+          "longue": {
+            "count": 0,
+            "km": null,
+            "known": 0,
+            "estimated": false
+          },
+          "entretien": {
+            "count": 0,
+            "km": null,
+            "known": 0,
+            "estimated": false
+          },
+          "courte": {
+            "count": 0,
+            "km": null,
+            "known": 0,
+            "estimated": false
+          },
+          "non classée": {
+            "count": 1,
+            "km": 3.75988,
+            "known": 1,
+            "estimated": true
+          }
+        }
       }
     ],
     "months": [

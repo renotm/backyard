@@ -103,6 +103,11 @@ main { padding-block: 2.6rem 3.25rem; min-height: 70vh; }
 .quiet, small { color: var(--quiet); font-size: .85rem; }
 .metric { font-size: 1.55rem; font-weight: 690; letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
 .stage-status { color: var(--accent); font-size: .82rem; font-weight: 650; }
+.session-role { display: inline-flex; align-items: baseline; gap: .35em; }
+.session-role::before { content: ''; flex: 0 0 .58em; height: .58em; background: var(--quiet); }
+.session-role[data-kind="spécifique"]::before { background: var(--accent); }
+.session-role[data-kind="longue"]::before { background: var(--series-secondary); }
+.session-role[data-kind="entretien"]::before { background: var(--warm); }
 .metric + .stage-status { margin-block-start: .05rem; }
 
 .session-sheet {
