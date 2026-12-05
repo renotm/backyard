@@ -2,7 +2,7 @@
   "mode": "public",
   "enabled": {
     "stageProgress": false,
-    "sessionSummaries": false,
+    "sessionSummaries": true,
     "plannedDates": false
   },
   "speed": 10,
@@ -178,7 +178,23 @@
       "totalSec": 18900
     }
   ],
-  "sessions": [],
+  "sessions": [
+    {
+      "id": "2026-12-05",
+      "date": "2026-12-05",
+      "cycleMin": 3,
+      "reps": 11,
+      "duration": 2581.9090000000006,
+      "blockKm": 3.75988,
+      "totalKm": 5.06132,
+      "blockEstimated": true,
+      "totalEstimated": true,
+      "runSec": 1460.2089999999998,
+      "totalRunSec": null,
+      "totalRunKm": null,
+      "longestRunSec": 143.148
+    }
+  ],
   "next": null,
   "rest": []
 }
