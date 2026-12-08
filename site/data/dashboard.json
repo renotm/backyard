@@ -22621,9 +22621,9 @@
       "feeling": "franchement facile",
       "breathing": null,
       "muscularFatigue": "Pas plus fatigué que si j’avais marché 5 km.",
-      "j1": null,
-      "j2": null,
-      "recoveryStatus": "À H+12 : aucune douleur, jambes un peu lourdes ; se sent capable de refaire la séance.",
+      "j1": "Retour à la normale, sans douleur ni fatigue",
+      "j2": "Retour à la normale, sans douleur ni fatigue",
+      "recoveryStatus": "Retour à la normale",
       "planned": {
         "reps": 10,
         "runSec": 120,
@@ -23111,7 +23111,7 @@
           "heartDrop": -11
         }
       ],
-      "notes": "La présence d’une douleur tibiale pendant la séance n’est pas renseignée.",
+      "notes": "À H+12, jambes un peu lourdes et aucune douleur. La présence d’une douleur tibiale pendant la séance n’est pas renseignée.",
       "analysis": "La dernière phase de course n’est suivie d’aucune récupération distincte enregistrée. Le premier lap est hors bloc ; le retour au calme n’est pas identifiable. Le capteur cardio utilisé n’est pas renseigné."
     }
   ],
