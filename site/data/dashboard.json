@@ -240,8 +240,54 @@
       "status": "à venir"
     }
   ],
-  "next": null,
-  "plans": [],
+  "next": {
+    "date": "2026-12-10",
+    "sessionKind": "longue",
+    "warmupSec": 600,
+    "reps": 10,
+    "runSec": 120,
+    "walkSec": 60,
+    "speed": 9.5,
+    "cooldownSec": 300,
+    "objective": "Tester le format 2 min / 1 min en séance longue, à 9,5 km/h en course, en gardant de la marge.",
+    "conditions": "Date indicative, environ 48 h après la séance du 8 décembre. Reporter si la récupération est insuffisante. Réduire le nombre de boucles si l’effort monte.",
+    "reason": "Consolider le palier de 3 min à une allure intermédiaire entre 9 et 10 km/h.",
+    "cycles": [
+      {
+        "reps": 10,
+        "runSec": 120,
+        "walkSec": 60
+      }
+    ],
+    "runBlockSec": 1200,
+    "blockKm": 3.1666666666666665,
+    "totalSec": 2700
+  },
+  "plans": [
+    {
+      "date": "2026-12-10",
+      "sessionKind": "longue",
+      "warmupSec": 600,
+      "reps": 10,
+      "runSec": 120,
+      "walkSec": 60,
+      "speed": 9.5,
+      "cooldownSec": 300,
+      "objective": "Tester le format 2 min / 1 min en séance longue, à 9,5 km/h en course, en gardant de la marge.",
+      "conditions": "Date indicative, environ 48 h après la séance du 8 décembre. Reporter si la récupération est insuffisante. Réduire le nombre de boucles si l’effort monte.",
+      "reason": "Consolider le palier de 3 min à une allure intermédiaire entre 9 et 10 km/h.",
+      "cycles": [
+        {
+          "reps": 10,
+          "runSec": 120,
+          "walkSec": 60
+        }
+      ],
+      "runBlockSec": 1200,
+      "blockKm": 3.1666666666666665,
+      "totalSec": 2700
+    }
+  ],
   "rest": [],
   "speed": 10,
   "sessions": [
